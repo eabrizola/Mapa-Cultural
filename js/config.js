@@ -11,7 +11,7 @@ window.CONFIG = {
   formulario: "https://forms.gle/GtvuW6AFLd1bRiGq6",
   // contato do projeto para pedidos de alteração/remoção de dados (LGPD).
   // Ex.: "mapaculturalcg@gmail.com" ou "@mapaculturalcg". Vazio = pedir pelo formulário.
-  contato: ""
+  contato: "mapaculturalcamposgerais@gmail.com"
 };
 
 /* Áreas de atuação. O "nome" deve ser IGUAL à opção do Google Forms. */

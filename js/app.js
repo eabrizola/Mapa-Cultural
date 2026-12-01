@@ -450,8 +450,14 @@
     document.querySelectorAll("[data-cadastro-link]").forEach(el => { el.href = CONFIG.formulario; });
   }
 
-  if (String(CONFIG.contato || "").trim()) {
-    $("#contato-remocao").textContent = "Para alterar ou remover seus dados, fale com o projeto: " + CONFIG.contato.trim();
+  const contato = String(CONFIG.contato || "").trim();
+  if (contato) {
+    let link = contato;
+    if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contato)) link = "mailto:" + contato;              // e-mail
+    else if (/^@[\w.]+$/.test(contato)) link = "https://instagram.com/" + contato.slice(1);  // @instagram
+    else if (!/^https?:\/\//i.test(contato)) link = "";
+    $("#contato-remocao").innerHTML = "Para alterar ou remover seus dados, fale com o projeto: " +
+      (link ? `<a href="${esc(link)}">${esc(contato)}</a>` : esc(contato));
   }
 
   $("#resultado").textContent = "Carregando artistas…";
