@@ -6,6 +6,7 @@ window.ARTISTAS_LOCAL = [
         "nome_artistico":  "Elton Brizola",
         "areas":  "Artes Visuais, Literatura",
         "linguagens":  "Xilogravura, arte digital, diagramção de sites, diagramação de livros, criação de personagens",
+        "cidade":  "Castro",
         "bairro":  "Vila Rio Branco",
         "localidade":  "",
         "desde":  "2019",

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mapa Cultural de Castro</title>
-  <meta name="description" content="Mapa dos artistas e fazedores de cultura de Castro – PR: atuação, perfil e contato.">
+  <title>Mapa Cultural dos Campos Gerais</title>
+  <meta name="description" content="Mapa dos artistas e fazedores de cultura dos Campos Gerais do Paraná: atuação, perfil e contato.">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap">
@@ -13,10 +13,10 @@
 <body>
   <header class="topo">
     <div class="topo__marca">
-      <span class="topo__selo">Secretaria Municipal de Cultura · Castro – PR</span>
-      <h1>Mapa Cultural de Castro</h1>
-      <p>Conheça quem faz a cultura da nossa cidade: artistas, grupos e mestres, onde atuam e como falar com eles.</p>
-      <a class="botao botao--topo" data-cadastro hidden target="_blank" rel="noopener">É artista em Castro? Cadastre-se no mapa</a>
+      <span class="topo__selo">Campos Gerais · Paraná</span>
+      <h1>Mapa Cultural dos Campos Gerais</h1>
+      <p>Conheça quem faz a cultura da nossa região: artistas, grupos e mestres, onde atuam e como falar com eles.</p>
+      <a class="botao botao--topo" data-cadastro hidden target="_blank" rel="noopener">É artista nos Campos Gerais? Cadastre-se no mapa</a>
     </div>
     <div class="topo__numeros" id="numeros"></div>
   </header>
@@ -29,11 +29,11 @@
         <a class="botao botao--painel" data-cadastro hidden target="_blank" rel="noopener">+ Cadastrar artista ou grupo</a>
         <label class="busca">
           <span class="sr">Buscar</span>
-          <input id="busca" type="search" placeholder="Buscar por nome, linguagem, bairro…" autocomplete="off">
+          <input id="busca" type="search" placeholder="Buscar por nome, linguagem, cidade, bairro…" autocomplete="off">
         </label>
         <div class="chips" id="chips-areas" role="group" aria-label="Filtrar por área"></div>
-        <select id="filtro-bairro" aria-label="Filtrar por bairro ou distrito">
-          <option value="">Todos os bairros e distritos</option>
+        <select id="filtro-cidade" aria-label="Filtrar por cidade">
+          <option value="">Todas as cidades</option>
         </select>
       </div>
       <p class="resultado" id="resultado"></p>
@@ -41,7 +41,7 @@
     </aside>
 
     <section class="mapa-wrap">
-      <div id="mapa" aria-label="Mapa dos artistas de Castro"></div>
+      <div id="mapa" aria-label="Mapa dos artistas dos Campos Gerais"></div>
       <div class="legenda" id="legenda"></div>
       <div class="mapa-aviso" id="mapa-aviso" role="status" hidden>Mapa de fundo indisponível no momento. Os artistas continuam marcados.</div>
     </section>
@@ -56,12 +56,12 @@
 
   <footer class="rodape">
     <span data-cadastro hidden>Quer fazer parte do mapa? <a data-cadastro-link target="_blank" rel="noopener">Preencha o cadastro</a>.</span>
-    Para alterar ou remover seus dados, procure a Secretaria Municipal de Cultura de Castro.
+    <span id="contato-remocao">Para alterar ou remover seus dados, envie uma nova resposta no formulário de cadastro explicando o pedido.</span>
   </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="js/config.js"></script>
-  <script src="data/localidades.js"></script>
+  <script src="data/cidades.js"></script>
   <script src="data/exemplos.js"></script>
   <script src="js/app.js"></script>
 </body>

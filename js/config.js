@@ -8,7 +8,10 @@
  */
 window.CONFIG = {
   planilhaCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSS2HfhhUr88X8Spp0htIQqY866w4fknqfp2rTLdOvLilip5ft47RGJNoGCFLwHSAPIPIlRrYHTPKfl/pub?gid=652289738&single=true&output=csv",
-  formulario: "https://forms.gle/GtvuW6AFLd1bRiGq6"
+  formulario: "https://forms.gle/GtvuW6AFLd1bRiGq6",
+  // contato do projeto para pedidos de alteração/remoção de dados (LGPD).
+  // Ex.: "mapaculturalcg@gmail.com" ou "@mapaculturalcg". Vazio = pedir pelo formulário.
+  contato: ""
 };
 
 /* Áreas de atuação. O "nome" deve ser IGUAL à opção do Google Forms. */

@@ -3,11 +3,11 @@
 
   const CONFIG = window.CONFIG || {};
   const AREAS = window.AREAS || {};
-  const LOCALIDADES = window.LOCALIDADES || {};
-  const CENTRO_CASTRO = [-24.7923, -50.0085];
+  const CIDADES = window.CIDADES || {};
+  const CENTRO_REGIAO = [-24.75, -50.0];
 
   let ARTISTAS = [];
-  const estado = { busca: "", areas: new Set(), bairro: "", ativo: null };
+  const estado = { busca: "", areas: new Set(), cidade: "", ativo: null };
   const marcadores = new Map();
   const $ = sel => document.querySelector(sel);
 
@@ -20,7 +20,26 @@
   const nomeArea = id => (AREAS[id] || {}).nome || id;
   const iniciais = a => nomeExibido(a).replace(/^(Cia\.?|Grupo|Banda|Coletivo)\s+/i, "").split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join("").toUpperCase();
   const slug = s => semAcento(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "artista";
-  const lugarDe = a => a.localidade || a.bairro || "";
+  const lugarDe = a => [a.localidade || a.bairro, a.cidade].filter(Boolean).join(", ");
+
+  // cidades e seus bairros/localidades, com nomes normalizados para comparar sem acento
+  const cidadePorNome = {};
+  Object.entries(CIDADES).forEach(([nome, c]) => {
+    c.nome = nome;
+    c.locaisN = {};
+    Object.entries(c.locais || {}).forEach(([l, coord]) => { c.locaisN[semAcento(l)] = coord; });
+    cidadePorNome[semAcento(nome)] = c;
+  });
+
+  // descobre a cidade: a informada; senão, a primeira que tiver aquele bairro
+  function acharCidade(cidade, ...lugares) {
+    if (cidade) return cidadePorNome[semAcento(cidade)] ? cidadePorNome[semAcento(cidade)].nome : cidade;
+    for (const l of lugares) {
+      const c = Object.values(CIDADES).find(c => l && c.locaisN[semAcento(l)]);
+      if (c) return c.nome;
+    }
+    return "";
+  }
 
   function hash(str) {
     let h = 2166136261;
@@ -71,6 +90,7 @@
       linguagens: String(r.linguagens || "").split(/[,;]\s*/).map(s => s.trim()).filter(Boolean),
       bairro: rural && r.localidade ? "" : r.bairro,
       localidade: r.localidade,
+      cidade: acharCidade(r.cidade, r.localidade, r.bairro),
       desde: r.desde,
       bio: r.bio,
       foto: r.foto,
@@ -129,19 +149,25 @@
   }
 
   // ---------- posição no mapa ----------
-  const locPorNome = {};
-  Object.entries(LOCALIDADES).forEach(([n, c]) => { locPorNome[semAcento(n)] = c; });
-
+  // Posição: coordenada exata > bairro/localidade da cidade > centro da cidade > centro da região.
+  // Sempre com um pequeno deslocamento, para pontos do mesmo lugar não ficarem empilhados
+  // e para nunca marcar o endereço exato de ninguém.
   function posicionar(a) {
     if (typeof a.lat === "number" && typeof a.lng === "number") return [a.lat, a.lng];
-    const base = locPorNome[semAcento(a.localidade)] || locPorNome[semAcento(a.bairro)] || CENTRO_CASTRO;
-    // desloca um pouco (150–400 m) para os pontos do mesmo bairro não ficarem empilhados
-    const ang = hash(a.id) * 2 * Math.PI, dist = 150 + hash(a.id + "r") * 250;
+    const cid = cidadePorNome[semAcento(a.cidade)];
+    let base = cid && (cid.locaisN[semAcento(a.localidade)] || cid.locaisN[semAcento(a.bairro)]);
+    let raio = [150, 400];
+    if (!base && cid) { base = cid.centro; raio = [200, 800]; }
+    if (!base) { base = CENTRO_REGIAO; raio = [500, 3000]; }
+    const ang = hash(a.id) * 2 * Math.PI, dist = raio[0] + hash(a.id + "r") * (raio[1] - raio[0]);
     return [base[0] + (dist * Math.cos(ang)) / 111000, base[1] + (dist * Math.sin(ang)) / (111000 * Math.cos(base[0] * Math.PI / 180))];
   }
 
   // ---------- mapa ----------
-  const mapa = L.map("mapa").setView(CENTRO_CASTRO, 13);
+  // começa mostrando a região inteira (todas as cidades)
+  const mapa = L.map("mapa").setView(CENTRO_REGIAO, 9);
+  const centrosCidades = Object.values(CIDADES).map(c => c.centro).filter(Boolean);
+  if (centrosCidades.length > 1) mapa.fitBounds(L.latLngBounds(centrosCidades).pad(0.1));
 
   // Mapas de fundo gratuitos, sem chave de API, em ordem de preferência.
   // NÃO usar: CARTO (basemaps.cartocdn.com, inclusive light_all e voyager) — passou a exigir chave
@@ -181,7 +207,7 @@
     }
   }
 
-  // Testa um ladrilho de Castro (zoom 13) do mesmo jeito que o mapa vai carregar (<img> com CORS).
+  // Testa um ladrilho da região (zoom 13) do mesmo jeito que o mapa vai carregar (<img> com CORS).
   const TESTE = { z: 13, x: 2958, y: 4613 };
   function camadaFunciona(c) {
     const url = c.url.replace("{s}", "a").replace("{z}", TESTE.z).replace("{x}", TESTE.x).replace("{y}", TESTE.y);
@@ -267,10 +293,18 @@
       chips.appendChild(b);
     });
 
-    const lugares = [...new Set(ARTISTAS.map(lugarDe).filter(Boolean))].sort((x, y) => x.localeCompare(y, "pt-BR"));
-    const sel = $("#filtro-bairro");
-    lugares.forEach(b => sel.add(new Option(b, b)));
-    sel.addEventListener("change", () => { estado.bairro = sel.value; atualizar(); });
+    const porCidade = {};
+    ARTISTAS.forEach(a => { if (a.cidade) porCidade[a.cidade] = (porCidade[a.cidade] || 0) + 1; });
+    const sel = $("#filtro-cidade");
+    Object.keys(porCidade).sort((x, y) => x.localeCompare(y, "pt-BR"))
+      .forEach(c => sel.add(new Option(`${c} (${porCidade[c]})`, c)));
+    sel.addEventListener("change", () => {
+      estado.cidade = sel.value;
+      atualizar();
+      const vis = [...marcadores.values()].filter(m => mapa.hasLayer(m));
+      if (vis.length > 1) mapa.fitBounds(L.featureGroup(vis).getBounds().pad(0.2), { maxZoom: 14 });
+      else if (vis.length === 1) mapa.setView(vis[0].getLatLng(), 13);
+    });
 
     let t;
     $("#busca").addEventListener("input", e => {
@@ -283,9 +317,9 @@
 
   function passaNoFiltro(a) {
     if (estado.areas.size && !a.areas.some(id => estado.areas.has(id))) return false;
-    if (estado.bairro && lugarDe(a) !== estado.bairro) return false;
+    if (estado.cidade && a.cidade !== estado.cidade) return false;
     if (estado.busca) {
-      const texto = semAcento([a.nome, a.nomeArtistico, a.bairro, a.localidade, a.bio, ...a.linguagens, ...a.areas.map(nomeArea)].join(" "));
+      const texto = semAcento([a.nome, a.nomeArtistico, a.bairro, a.localidade, a.cidade, a.bio, ...a.linguagens, ...a.areas.map(nomeArea)].join(" "));
       if (!estado.busca.split(/\s+/).every(p => texto.includes(p))) return false;
     }
     return true;
@@ -382,7 +416,7 @@
           ${a.desde ? `<dt>Atua desde</dt><dd>${esc(a.desde)}</dd>` : ""}
         </dl>
         <h4>Contato</h4>
-        <div class="contatos">${contatos.join("") || `<span class="perfil__sub">Contato pela Secretaria Municipal de Cultura</span>`}</div>
+        <div class="contatos">${contatos.join("") || `<span class="perfil__sub">Contato não informado</span>`}</div>
       </div>`;
     $("#perfil").hidden = false;
     $("#perfil-fundo").hidden = false;
@@ -402,11 +436,11 @@
   // ---------- números do topo ----------
   function numeros() {
     const areas = new Set(ARTISTAS.flatMap(a => a.areas));
-    const lugares = new Set(ARTISTAS.map(lugarDe).filter(Boolean));
+    const cidades = new Set(ARTISTAS.map(a => a.cidade).filter(Boolean));
     $("#numeros").innerHTML = [
       [ARTISTAS.length, "artistas e grupos"],
       [areas.size, "áreas"],
-      [lugares.size, "bairros e localidades"]
+      [cidades.size, cidades.size === 1 ? "cidade" : "cidades"]
     ].map(([n, t]) => `<div class="numero"><strong>${n}</strong><span>${t}</span></div>`).join("");
   }
 
@@ -414,6 +448,10 @@
   if (CONFIG.formulario) {
     document.querySelectorAll("[data-cadastro]").forEach(el => { if (el.tagName === "A") el.href = CONFIG.formulario; el.hidden = false; });
     document.querySelectorAll("[data-cadastro-link]").forEach(el => { el.href = CONFIG.formulario; });
+  }
+
+  if (String(CONFIG.contato || "").trim()) {
+    $("#contato-remocao").textContent = "Para alterar ou remover seus dados, fale com o projeto: " + CONFIG.contato.trim();
   }
 
   $("#resultado").textContent = "Carregando artistas…";
