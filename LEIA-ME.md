@@ -18,7 +18,7 @@ De onde o site tira os artistas (as duas fontes aparecem juntas):
 - `js/config.js` – **links da planilha e do formulário** + áreas e cores
 - `js/app.js` – mapa, busca, filtros e perfis
 - `data/localidades.js` – bairros, distritos e localidades rurais de Castro com coordenadas (OpenStreetMap).
-  Abapã está com posição aproximada; confira.
+  Abapã não está no OpenStreetMap: posição conferida pela Esri e pela Wikipédia.
 - `data/exemplos.js` – artistas fictícios, usados só enquanto `config.js` não tem o link da planilha
 - `css/style.css` – visual
 

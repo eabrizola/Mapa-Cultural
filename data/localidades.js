@@ -57,7 +57,7 @@ window.LOCALIDADES = {
   "Vila Vicentina": [-24.80135, -49.99097],
   "Von Bock": [-24.78773, -50.0133],
   // ---- Distritos e colonias ----
-  "Abapã": [-24.8824, -49.8565],  // posicao aproximada - conferir
+  "Abapã": [-24.9415, -49.8266],  // centro do distrito (Esri; confere com Wikipedia 24°56'35"S 49°49'29"O)
   "Castrolanda": [-24.79136, -49.94481],
   "Caxambu": [-24.69106, -50.00814],
   "Socavão": [-24.77242, -49.69624],
