@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mapa Cultural de Castro</title>
+  <meta name="description" content="Mapa dos artistas e fazedores de cultura de Castro – PR: atuação, perfil e contato.">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo__marca">
+      <span class="topo__selo">Secretaria Municipal de Cultura · Castro – PR</span>
+      <h1>Mapa Cultural de Castro</h1>
+      <p>Conheça quem faz a cultura da nossa cidade: artistas, grupos e mestres, onde atuam e como falar com eles.</p>
+      <a class="botao botao--topo" data-cadastro hidden target="_blank" rel="noopener">É artista em Castro? Cadastre-se no mapa</a>
+    </div>
+    <div class="topo__numeros" id="numeros"></div>
+  </header>
+
+  <div class="aviso" id="aviso" role="status" hidden></div>
+
+  <main class="layout">
+    <aside class="painel">
+      <div class="filtros">
+        <label class="busca">
+          <span class="sr">Buscar</span>
+          <input id="busca" type="search" placeholder="Buscar por nome, linguagem, bairro…" autocomplete="off">
+        </label>
+        <div class="chips" id="chips-areas" role="group" aria-label="Filtrar por área"></div>
+        <select id="filtro-bairro" aria-label="Filtrar por bairro ou distrito">
+          <option value="">Todos os bairros e distritos</option>
+        </select>
+      </div>
+      <p class="resultado" id="resultado"></p>
+      <ul class="lista" id="lista"></ul>
+    </aside>
+
+    <section class="mapa-wrap">
+      <div id="mapa" aria-label="Mapa dos artistas de Castro"></div>
+      <div class="legenda" id="legenda"></div>
+      <div class="mapa-aviso" id="mapa-aviso" role="status" hidden>Mapa de fundo indisponível no momento. Os artistas continuam marcados.</div>
+    </section>
+  </main>
+
+  <!-- Perfil do artista -->
+  <div class="perfil-fundo" id="perfil-fundo" hidden></div>
+  <article class="perfil" id="perfil" hidden aria-modal="true" role="dialog" aria-labelledby="perfil-nome">
+    <button class="perfil__fechar" id="perfil-fechar" aria-label="Fechar">×</button>
+    <div id="perfil-conteudo"></div>
+  </article>
+
+  <footer class="rodape">
+    <span data-cadastro hidden>Quer fazer parte do mapa? <a data-cadastro-link target="_blank" rel="noopener">Preencha o cadastro</a>.</span>
+    Para fazer parte do mapa, alterar ou remover seus dados, procure a Secretaria Municipal de Cultura de Castro.
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="data/localidades.js"></script>
+  <script src="data/exemplos.js"></script>
+  <script src="data/artistas.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
