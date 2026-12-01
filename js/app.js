@@ -81,7 +81,15 @@
 
   async function carregar() {
     if (!String(CONFIG.planilhaCsv || "").trim()) {
-      // dados da planilha do Excel (gerados pelo "ATUALIZAR SITE.bat")
+      // dados da planilha do Excel (gerados pelo "ATUALIZAR SITE.bat").
+      // Carregado com ?v=hora para o navegador não usar uma cópia antiga
+      // (o GitHub Pages manda guardar os arquivos por 10 minutos).
+      await new Promise(ok => {
+        const s = document.createElement("script");
+        s.src = "data/artistas.js?v=" + Date.now();
+        s.onload = s.onerror = ok;
+        document.head.appendChild(s);
+      });
       const locais = (window.ARTISTAS_LOCAL || []).map(linhaParaArtista).filter(Boolean);
       if (locais.length) return { fonte: "local", lista: locais };
       const lista = (window.EXEMPLOS || []).map(a => ({ areas: [], linguagens: [], contato: {}, ...a }));
