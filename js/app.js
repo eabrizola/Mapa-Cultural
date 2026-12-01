@@ -79,26 +79,42 @@
     };
   }
 
+  // Junta as duas fontes de artistas:
+  //  1. planilha do Excel (gerada pelo "ATUALIZAR SITE.bat" em data/artistas.js)
+  //  2. cadastros aprovados do Google Forms (aba "Publicado", link em js/config.js)
+  // Os exemplos fictícios só aparecem se não houver nenhuma das duas.
   async function carregar() {
-    if (!String(CONFIG.planilhaCsv || "").trim()) {
-      // dados da planilha do Excel (gerados pelo "ATUALIZAR SITE.bat").
-      // Carregado com ?v=hora para o navegador não usar uma cópia antiga
-      // (o GitHub Pages manda guardar os arquivos por 10 minutos).
-      await new Promise(ok => {
-        const s = document.createElement("script");
-        s.src = "data/artistas.js?v=" + Date.now();
-        s.onload = s.onerror = ok;
-        document.head.appendChild(s);
-      });
-      const locais = (window.ARTISTAS_LOCAL || []).map(linhaParaArtista).filter(Boolean);
-      if (locais.length) return { fonte: "local", lista: locais };
-      const lista = (window.EXEMPLOS || []).map(a => ({ areas: [], linguagens: [], contato: {}, ...a }));
-      return { fonte: "exemplos", lista };
+    // ?v=hora: o navegador não usa cópia antiga (o GitHub Pages manda guardar por 10 min)
+    await new Promise(ok => {
+      const s = document.createElement("script");
+      s.src = "data/artistas.js?v=" + Date.now();
+      s.onload = s.onerror = ok;
+      document.head.appendChild(s);
+    });
+    const locais = (window.ARTISTAS_LOCAL || []).map(linhaParaArtista).filter(Boolean);
+
+    const temFormulario = !!String(CONFIG.planilhaCsv || "").trim();
+    let doFormulario = [], erroFormulario = false;
+    if (temFormulario) {
+      try {
+        const url = CONFIG.planilhaCsv + (CONFIG.planilhaCsv.includes("?") ? "&" : "?") + "t=" + Date.now();
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        doFormulario = lerCsv(await resp.text()).map(linhaParaArtista).filter(Boolean);
+      } catch (e) {
+        console.error("Planilha do formulário:", e);
+        erroFormulario = true;
+      }
     }
-    const url = CONFIG.planilhaCsv + (CONFIG.planilhaCsv.includes("?") ? "&" : "?") + "t=" + Date.now();
-    const resp = await fetch(url);
-    if (!resp.ok) throw new Error("HTTP " + resp.status);
-    return { fonte: "planilha", lista: lerCsv(await resp.text()).map(linhaParaArtista).filter(Boolean) };
+
+    // mesma pessoa nas duas planilhas: vale a do Excel
+    const jaTem = new Set(locais.map(a => semAcento(a.nome)));
+    const lista = locais.concat(doFormulario.filter(a => !jaTem.has(semAcento(a.nome))));
+
+    if (!lista.length && !temFormulario && !erroFormulario) {
+      return { fonte: "exemplos", lista: (window.EXEMPLOS || []).map(a => ({ areas: [], linguagens: [], contato: {}, ...a })) };
+    }
+    return { fonte: "real", lista, erroFormulario };
   }
 
   // Aviso do topo: só aparece em modo demonstração (sem planilha) ou se a planilha falhar.
@@ -106,7 +122,7 @@
     const el = $("#aviso");
     el.className = "aviso" + (tipo === "erro" ? " aviso--erro" : "");
     el.innerHTML = tipo === "erro"
-      ? "<strong>Não foi possível carregar os cadastros agora.</strong> Verifique sua conexão e recarregue a página em alguns minutos."
+      ? "<strong>Alguns cadastros não puderam ser carregados agora.</strong> Verifique sua conexão e recarregue a página em alguns minutos."
       : "<strong>Demonstração:</strong> os artistas mostrados são fictícios, apenas para exemplificar o mapa. " +
         "<span class=\"aviso__admin\">Responsável pelo site: informe o link da planilha em <code>js/config.js</code>.</span>";
     el.hidden = false;
@@ -402,9 +418,10 @@
 
   $("#resultado").textContent = "Carregando artistas…";
   carregar()
-    .then(({ fonte, lista }) => {
-      $("#aviso").hidden = !(fonte === "exemplos" && lista.length);
+    .then(({ fonte, lista, erroFormulario }) => {
+      $("#aviso").hidden = true;
       if (fonte === "exemplos" && lista.length) mostrarAviso("demo");
+      if (erroFormulario) mostrarAviso("erro");
       const usados = new Set();
       ARTISTAS = lista.map(a => {
         let id = slug(nomeExibido(a)), n = 2;

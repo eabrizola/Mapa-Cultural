@@ -7,10 +7,11 @@ Site com o mapa dos artistas e grupos culturais de Castro – PR.
 2. Salve e dê dois cliques em `..\Atualizar Mapa\ATUALIZAR SITE.bat`.
    Ele gera `data/artistas.js` e envia para o GitHub (repositório Mapa-Cultural, publicado pelo GitHub Pages).
 
-De onde o site tira os artistas, nesta ordem:
-1. Planilha do Google, se houver link em `js/config.js` (veja `..\guia-mapa-cultural.html`).
-2. Planilha do Excel, gerada pelo .bat em `data/artistas.js`.
-3. Exemplos fictícios, com aviso de "Demonstração", se não houver nenhuma das duas.
+De onde o site tira os artistas (as duas fontes aparecem juntas):
+- Planilha do Excel, gerada pelo .bat em `data/artistas.js`.
+- Cadastros aprovados do Google Forms (botão "Cadastrar"), se houver link em `js/config.js`
+  (veja `..\guia-mapa-cultural.html`). Mesmo nome nas duas: vale o do Excel.
+- Exemplos fictícios, com aviso de "Demonstração", só se não houver nenhuma das duas.
 
 ## Arquivos
 - `index.html` – a página

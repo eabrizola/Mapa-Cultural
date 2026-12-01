@@ -68,6 +68,8 @@ body {
 }
 .botao:hover { background: #f1d48a; }
 .vazio .botao { background: var(--tinta); color: #fff; }
+.botao--painel { margin: 0; text-align: center; background: var(--tinta); color: #fff; }
+.botao--painel:hover { background: #3a332b; }
 /* Contraste: #3d2c00 sobre #fff1c2 = 11,9:1; #7a1712 sobre #fde8e6 ≥ 8:1 (WCAG AA exige 4,5:1) */
 .aviso {
   padding: 12px clamp(16px, 4vw, 40px);
