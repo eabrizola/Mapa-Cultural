@@ -1,3 +1,21 @@
 /* GERADO AUTOMATICAMENTE pelo 'ATUALIZAR SITE.bat' a partir de 'Atualizar Mapa\artistas.xlsx'.
    Não edite este arquivo: edite a planilha e rode o .bat de novo. */
-window.ARTISTAS_LOCAL = [];
+window.ARTISTAS_LOCAL = [
+    {
+        "nome":  "Elton Andrade Brizola",
+        "nome_artistico":  "Elton Brizola",
+        "areas":  "Artes Visuais, Literatura",
+        "linguagens":  "Xilogravura, arte digital, diagramção de sites, diagramação de livros, criação de personagens",
+        "bairro":  "Vila Rio Branco",
+        "localidade":  "",
+        "desde":  "2019",
+        "bio":  "eu sou Elton e adoraria trabalhar para voê",
+        "whatsapp":  "",
+        "instagram":  "",
+        "email":  "",
+        "site":  "",
+        "foto":  "",
+        "lat":  "",
+        "lng":  ""
+    }
+];
