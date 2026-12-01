@@ -7,8 +7,8 @@
  * formulario   link do Google Forms de cadastro (botão "Cadastre-se").
  */
 window.CONFIG = {
-  planilhaCsv: "",
-  formulario: ""
+  planilhaCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSS2HfhhUr88X8Spp0htIQqY866w4fknqfp2rTLdOvLilip5ft47RGJNoGCFLwHSAPIPIlRrYHTPKfl/pub?gid=652289738&single=true&output=csv",
+  formulario: "https://forms.gle/GtvuW6AFLd1bRiGq6"
 };
 
 /* Áreas de atuação. O "nome" deve ser IGUAL à opção do Google Forms. */
